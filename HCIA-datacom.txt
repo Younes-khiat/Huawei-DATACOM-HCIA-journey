@@ -1,0 +1,173 @@
+-Network Communication: is the information transfer between end devices.
+-Network Topology: is the structure of the network (star, ring, bus, tree …).
+-Huawei devices uses VRP (versatile routing platform) as her OS, now it's version 8.
+-Huawei VRP file system has main 4 files:
+	system file: file that stores the operating system of the device.
+	configuration file: device's configurations are stored in it.
+	patch file: file compatible with the OS to fix bugs or provide updates.
+	PAF file: controller of device's features and resources.
+-Storage is separated into different medias:
+	SDRAM (synchronous dynamic random access memory): like pc's RAM, main storage media of the device.
+	NVRAM (non volatile random access memory): a ram that don't lose data after power off, used for main system variables, logs, configurations and … .
+	SD card & flash: a large capacity portable storage device (flash is small) used for storage.
+	USB: USB interface in the device, used for communicate with large medium.
+-When a device start's up: The Boot-ROM software runs first to initialise hardware and displays some hardware proprieties, then it runs the software system and apply configurations from the configuration file.
+-Managing a device can be done via 2 modes:
+	web-system: a GUI for managing device, easy to use but don't provide full control over the device, runs over http & https (in a browser).
+	CLI: provides managing via commands, requires knowledge of the commands, runs via console port, telnet and SSH.
+-When a user logs in via CLI, an interface is allocated for him console interface or VTY interface.
+-User levels are VRP's permission controls, there is 15 levels, each user has a level, and each command also has a level:
+	Level 0 (visit level): user can run level-0 commands like ping, tracert and other simple diagnostic commands, also remote access commands like telnet to connect to other device, along with basic display commands.
+	Level 1 (monitoring level): user can run level-0-1 commands, system maintenance commands and other display commands.
+	level 2 (configuration level): user can run level-0-1-2 commands, services configuration commands, manage functioning of the device's services.
+	level 3-15 (management level): user can run level-0-1-2-3 commands, commands for controlling system functionalities and operations, support services and control access to hardware and file system.
+-Web-system connection is done by accessing "https://192.162.1.1", device and the user pc must be in the same LAN.
+-CLI local connection (a device that runs for the 1st time must be configured via this local connection) is done by connection a pc with the device via the console port of the device with a console cable to a COM port (serial port) of the pc, then use PuTTY connection software for SSH, Telnet or any other local login method, set connection type to serial and set serial line based on used serial port and set connection speed to 9600.
+-CLI remote connection is done also with PuTTY software, by specifying the connection type and the IP of the device and the port for that connection (22 for SSH), of course must supports remote login to do so (means that he can function as a remote login server), both pc and device must be in the same LAN.
+-Commands in CLI are structured like: "<command> <keyword> <parameter1-name> <parameter1-value>" (display ip interface GE0/0/0), there is commands wordlist for available commands.
+-After login to a device, you are in user view where the prompt is <Huawei> where you are allowed to use level-0 commands, to enter system view you should run "system-view" command, the prompt now is [Huawei] where you can either enter interface or protocol view or do global configurations, do "quit" to exit, writing some letters then a "?" gives you a list of commands that starts with those letters.
+-A basic router configuration:
+	place a console cable between the router and a pc, then enter PuTTY and set configuration via serial with speed 9600 and corresponding serial line.
+	once in user view mode, do "system-view" to enter system view.
+	do sysname "AR1" to rename the device, the prompt changes from "[Huawei]" to "[AR1]".
+	do "interface G0/0/0" to enter that interface, the prompt changes to "[AR1-GigabiteEthernet0/0/1]".
+	do "ip address 192.168.1.1 24" to give it an IP address.
+	do "quit" to return to system view.
+-A device first start must be with a local CLI connection to configure it's remote connection:
+	do "user-interface vty 0 4" to enable Telnet login, prompt changes to "[AR1-ui-vty0-4]".
+	do "authentication-mode password" to set a password for it (this commands varies from device to another).
+	do "user privilege level 1" to set privilege of this user.
+	do "quit" to return to return to system view.
+	do "save Huawei.zip" to save this new configuration into that file (you can name it as you want).----------|
+	do "startup saved-configuration Huawei.zip" to make it the next start-up configuration file.	 ----------+----> from user view
+	do "display start-up" to show current start-up configuration file.				 ----------|
+-Configuration databases are 3:
+	start-up configuration database "display start-up" used to store next start-up config.
+	running configuration database "display current configuration" saves the current configuration and new committed configuration commands that edits current configuration.
+	candidate configuration database "display configuration candidate" saves configuration commands that have been made but not committed yet (just in VRP8).
+-Encapsulation is adding header to the packet on each layer (Data-link layer adds a tail too).
+-Internet Protocol "IP": provides logical addresses to devices in the network layer, it is also responsible for addressing & forwarding a packet.
+-IP protocol's header has many field, it's length is 20-bytes (up to 40-bytes ) which are:
+	fragment: fragmentation is splitting a large packet that comes from top to smaller packets so it can be transmitted safely in the network, it has: 
+		"identification": unique 16 bits id from combination of source & destination addresses and Protocol field value of the original packet, allowing the destination to distinguish between the fragments of different packets (from the same source).
+		"flags": flags are 0 only in the last fragment of the packet (the last smaller packet from the large packet).
+		"offset": the value of the starting point of every small packet
+	TTL (Time To Live): time for the packet to be valide, if the time passes out packet becomes useless, used in case of a misconfiguration that would lets the packet keeps circulating in the network without finding it's destination(TTL=13 and each router do -1 one, if it gets 0 before arriving it just gets dropped).
+	protocol: defines the upper layer protocol (what protocol upper layers are sending, from IP perspective it's either ICMP'1', TCP'6', UDP'17')
+-IP address corresponds to an interface where router might have a lot of interfaces and an end device has only one
+-IPv4 address length is 32 bit long (4 bytes), 4 chunks of 8 bits (1 byte).
+-IPv4 has 2 representations: Dotted decimal notation (192.168.1.1), binary representation: 11001001.10100111.00011010.11110010
+-IPv4 ranges from 0.0.0.0 to 255.255.255.255
+-IPv4 is split into network-part and host-part, distinguished by a mask
+-Gateway address is the address of the router interface connected to the subnet, the subnet uses this gateway address to access other subnets or the internet.
+-IPv4 classes: 
+	class-A '0': 0.0.0.0 127.255.255.255 1st byte for network, 3 remaining bytes for hosts
+	class-B '10' 128.0.0.0 191.255.255.255 2 first bytes for network, 2 bytes for hosts
+	class-C '110': 192.0.0.0 223.255.255.255 3 1st byte for network, 1 remaining bytes for hosts
+	class-D '1110': 224.0.0.0 239.255.255.255 multicast addresses
+	class-E '1111': 240.0.0.0 255.255.255.255 research addresses 
+-Public IP addresses are assigned to clients by IANA (internet assigned numbers authority) to guarantee each IP address is unique (class A addresses are more expensive than class B or C addresses because they can contains more subnets and more end devices)
+-Private addresses are signed to device that don't want to access internet, example in a subnet, due to NAT (network address translation) all devices in a subnet shares one IP address which is the Gateway address.
+-Special IP addresses:
+	255.255.255.255: broadcast address, so all devices in a subnet stops in by a default gateway.
+	0.0.0.0: means "this network", can't be used for communication, it is used by whom wants an IP address to start communicating, or as a default gateway if the default gateway is unknown, also as a error result for DHCP.
+	127.0.0.1: localhost address, device communicates to itself with it.
+	169.254.0.0: can be used by a device who has failed to get an IP address.
+-Last IPv4 address was assigned in 2011, since then, world start focusing more on IPv6.
+-IPv6 address length is 128 bit long (16 bytes), along with multicast, unicast and broadcast, IPv6 has anycast addresses, simpler packet than IPv4.
+-VLSM (Variable length Subnet Mask): a protocol used to split an address into subnetworks based on needed LANs and hosts in each LAN.
+-ICMP (Internet Control Message Protocol): is used to send an error or a message within network layer, it adds message and header with IP header, this header contains:
+	Type: An integer tells the type of the message, each value has a meaning, error, control or something else. ('3' for errors, '0' echo request-reply).
+	Code: another integer, along with type, you can know what ICMP wants to tell you.
+	Checksum:
+	Message: the message sent by ICMP (not always included, sometimes Type & Code are enough)
+-ICMP redirect is when a router finds out he is not the appropriate route for the packet, so he sends ICMP redirect to let the sender knows where to send the packet.
+-ICMP echo is used to test connectivity of a device, by pinging it's IP address and expect a ICMP echo reply packet (by this you can now TTL from source IP to pinged destination IP, also RTP (round trip time) time of request-reply).
+-Tracert is usable as ping but to know what's in between, a router sends the packet of echo request with TTL=1 so the next router TTL=0, so the receiver router returns an error message which lets you know what stands between sender and real receiver.
+-Loopback interface must be configured in a router, as an interface for him to resend to itself, by command "interface loopback 0" then assign an IP address to it (you can use mask of 32 since it needs only network address).
+-IP address mapping must done by consideration to network structure, routing protocols, services rules and many other more criteria, you must guarantee:
+	uniqueness: each device is recognizable in the network with no conflicts with other devices.
+	continuity: each device can still works while he needs to, no matter what happens.
+	scalability: easy as possible to improve the network when needed.
+-ISP (Internet Service Provider): is the responsible for providing IP addresses in it's range, IANA manages DNS and IP pool and provide IP addresses to 5 large regions in world RIRS, those provide IP addresses to local ISP in countries which provide IP addresses to users.
+-IP routing: a router has routing table with following information (route for all subnets & loopback interface): 
+	Destination IPs: IP of destination subnet, where the packet should arrive.
+	Outbound interface: packet has come via an interface, based on its destination the router knows which interface to forward him through
+	Next hop: IP of next stop the packet should go to (interface might be connected to many routers & subnets, router can know which IP connected to that interface should send the packet to).
+-Router selects optimal route for a packet and stores it in routing table (many methods are used to find optimal route).
+-Entries generation in routing table:
+	Direct routing: automatically created by a router based on subnets locally connected to it, he knows destination IP which exactly the next hop IP, and interface connected to it.
+	Static routing: manually writes entity in the routing table, it won't be changed until manually editing or deleting it.
+	Dynamic routing: entries added based on algorithms and calculation for best path for a packet.
+-To display routing table, do "display ip routing-table" from user view:
+	proto: protocol that this value has been inserted to routing table with it.
+	pre: preference, means the fiability of route calculation, the lower the good (best preference is the optimal route).
+	cost: indicates the cost of the route, when same preference to same destination, the lower cost is the ideal.
+-Routing preference, when a router gets a new entry (no matter what protocol), checks if the destination exists in the routing table, if no he adds it, if yes he compares preferences then install which has the higher preference (lower preference value). Same goes for cost.
+-Longest matching: when a router receives a packet, he reads it's destination IP, then compares to all entries in the routing table until he finds the longest match (an entry that match much possible bits of the destination IP from left to right).
+-To add a static route in the routing table, do "ip route-static <destination IP address with it's mask> <next hop IP address> interface-type interface-mask" from system view in a router
+-Default route: when destination don't match any entry in routing table, it goes via that default route, we should configure it manually (static route), do "ip route-static 0.0.0.0 <next hop address>".
+-Route recursion: when you do a static routing to an address through a next hop that is not directly connected to the router, router search in routing table for an entry for that next hop where it is the destination, if he finds it, he knows where to send the packet next (to his available next hop that he recursively calculated it's best route for the packet).
+-In case of routes has same cost, router can send traffic in both routes, that helps in what we call load balancing, indeed you can manually set a higher value of preference to set the route as a backup route.
+-Route summarization is when a router wants to access many IP addresses from a single interface, we can configure 1 routing table entry as the big network that has all this subnets in it.
+-Route summarization example: 
+	ip route-static 16.10.1.0 16 10.1.0.1 ------|
+	ip route-static 16.11.0.0 16 10.1.0.1 ------+------>> ip route-static 16.10.0.0 13 10.1.0.1
+	ip route-static 16.12.1.3 16 10.1.0.1 ------|
+-Route summarization problem is when 16.13.2.0 wants to send a packet to internet, it goes via router, and when encounters a router that has this above configuration, so he did send it back, and get in an infinite loop, to solve it we put in the router that is connected to all this subnets "ip route-static 16.10.0.0 13 NULL0. it's like a blackhole for coming trafic that if any not match any subnet directly connected to the router gets dropped.
+-Distance vector algorithms calculates best route based on the desired destination, they calculate the best path for that exact destination from hop to hop.
+-Link-state algorithms calculates best route by:
+	requesting LSA (link state advertisement) from all routers in the topology which contains interfaces informations from all routers
+	calculates path tree from all this LSAs
+	add to routing tabla all destination IPs from that tree with their paths, and like that a router knows where to send each packet.
+-OSPF (Open Shortest path first): is a link state protocol for IGE (interior gateway protocol) in a single autonomous system (single region from 5 large networks in world).
+-OSPFv2 is for IPv4 & OSPFv3 is for IPv6, how OSPF works:
+	OSPF works in an area, you can distinguish areas by their names or their IDs, an area contain devices that OSPF is responsible for finding shortest paths between them.
+	Every router has an ID (usually corresponds to its IP).
+	OSPF calculates costs of each route, minimum cost is the shortest path, by dividing a default reference value (specified by the configurable) over the interface bandwidth.
+	Cost of a path is the sum of all costs of interface from source to destination.
+-OSPF packets:
+	Hello packet: to establish and maintain neighbour relationships, periodically sent to keep updated by network changes.
+	Database Description: to share a summary of LSA database with other neighbours to keep routers synchronized with each other, and to let routers calculate their own path-trees.
+	Link state request: to request a needed LSA from a neighbour, must DD (Database description) has been sent successfully to be able to send an LSR (link state request).
+	Link state update: a response to LSR with the requested LSA.
+	Link state ack: to acknowledge the receipt of an LSA.
+-OSPF tables: 
+	Neighbour table: every router maintain a neighbour table that has information of the router's neighbours and their neighbour connectivity to OSPF routers in an area, do "display ospf peer" in system view to see that table along with area the router belongs to and interface that connects him to that area, also dead timer which is time before re-synchronizing between the 2 neighbours and retrains time interval that tells an interval if I don't get an ack within it I resend the LSA.
+	LSDP table: the LSA database in that router, do "display ospf lsdb" in system view to see it, it shows connection and cost from this router to all routers connected to him, along with age of this entry in the LSDB (when it gets older it will be updated by router).
+	OSPF routing table: routing table in the router which was made by OSPF protocol.
+-OSPF routers establishes neighbour relationship with other OSPF routers by sending and replying to hello packets, after establishing neighbour relationship they exchange packets DD, LSR & LSU, after that they have synchronized LSDBs, by that we can say that they have established adjacency.
+-Adjacency is established by steps:
+	neighbour relation: router A sends hello packet to router B, router 2 adds router A in his neighbour table with status of init, router B sends hello reply, router A adds router B in it's neighbour table with a status of 2-way (because now both ends recognize each other, router A thinks that router B added me to it's neighbour table so he discovered me and I discovered him so we can communicate with each other), router A respond to that hello reply with an ack so that router B changes status of router A to 2-way.
+	DD packets exchange: router A sends an empty DD packet (he tells router B "i am the master I have this ID 1.1.1.1"), router B responds with empty DD packet (telling him "no I am the master I have the larger ID 2.2.2.2"), like this router A knows he is the slave to router B and sends it's LSDB summary, router B reply with his LSDB summary, router A reply with the new LSDB, if router B finds it the same as his LSDB okey & if not he sends the difference, (they also use this master-slave concept to know which syn value they exchange with, of course each of increments it when he sends something).
+	complete LSA transfer: one router can ask for complete LSA of another router not just a summary of it if he misses information within that LSA, the other router reply with that LSA, then the 1st router sends acknowledgement, they also change the status of each other to full.
+-OSPF network types:
+	P2P (Point to point): 2 OSPF routers connected directly with each other (default type).
+	Broadcast multiple access: when 2 or more routers are connected to that interface (example by a switch), the packet can go to them all, (default type for ethernet interface).
+	Non-Broadcast multiple access: provides multiple access but not broadcast (example frame relay).
+	Point to multipoint: endpoints of multi p2p links.
+-OSPF problems: network overload with OSPF packets, hard to calculate best path based on large LDBS, a very large routing table.
+-DR (Designated router) & BDR (backup designated router): are solution of these problems, routers are configured as designated router, only him establish adjacency with all routers (him and his backup router), router with highest priority value is set to be the designated router (default priority for all routers is 1) if all are the same priority the higher ID takes that role.
+-Area concept: another solution to these problems is Areas concept, where a topology that has a large amount of routers, we can divide it into OSPF domains, where routers in one area establishes adjacency with each other but not with routers outside their area.
+-Backbone area: in a large scale we have backbone area where every area is connected to it (has backbone routers), but normal areas can't connect to each other (they have internal routers), to prevent loops and organize the network with fiability and scalability, (router that connects areas is called border router, also router connected to an autonomous system are called autonomous boundary router).
+-OSPF configuration:
+	do "ospf <process-id (default is 1)> router-id <router id>" from system view.
+	do "area <area id>" from system view, to create an area and enter the OSPF area view.
+	do "network <network IP> <wildcard mask>" from OSPF area view (wildcard mask is the exact reverse of a normal mask), to specify the interface that runs OSPF and what area it belongs to.
+	do "ospf cost <cost>" from interface view, to specify it's cost (OSPF automatically calculates her cost based on her bandwidth).
+	do "bandwidth-reference <value>" from OSPF view to change value of bandwidth used in OSPF calculations (default is 100mbit/s)
+	do "ospf dr-priority <priority value>" from interface view, 
+-VLAN (virtual local area network) is the concept of grouping hosts virtually, to have more control over which road should the packet goes in the LAN, imagine pc1 then 3 switches then pc 3, all the switch broadcast the packet from pc1 ro pc3, which overloads the network, so we can simply group them in a single VLAN.
+-For the switch to know the VLAN to send & receive from, we add to the ethernet frame a 4 bytes "VLAN tag" that allows us to add more information about the packet and it's VLAN:
+	TPID (16bits): indicates that this tag is for VLAN (value = ox8100).
+	PRI (3bits): priority of the packet.	(search more)
+	CFI (1bit): a flag 			(search more)
+	VLAN_ID (12bits): the ID of the VLAN that lets the switch know the VLAN to send to.
+-VLAN interfaces types: (because VLAN are configured in switch interfaces)
+	Access interfaces: directly switch to host, interface allows send & receive to the VLAN it belongs to
+	Trunk interfaces: switch to switch, interface allows VLAN of all interfaces of this switch
+	Hybrid interfaces: combine both types.
+		difference between hybrid and trunk is that a trunk sends only a packet that it's PVID is in the permitted list but the hybrid one checks is the packet PVID is in the permitted untag it just removes it's tag and forwards it without a tag.
+		Both of hybrid and trunk when receiving a packet they allow PVID in the permitted list, and untagged packets by giving them default PVID of 1.
+-We do the untagged sending to the direct host, if vlan 10 is connected to host we do 1 100 in it's untagged list so it allows 1 and 100 to the hosts, and allows host to send with no tag 
+-STP (spanning Tree Protocol): the problem in LANs is that when a switch fails, all what is under him gets disconnected, so we do redundancy (

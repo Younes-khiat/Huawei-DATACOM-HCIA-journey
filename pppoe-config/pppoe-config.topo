@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UNICODE" ?>
+<topo version="1.3.00.100">
+    <devices>
+        <dev id="3B804CBA-64FA-4519-BB0A-471DF3856927" name="AR2" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-75-56-0D" com_port="2001" bootmode="0" cx="553.000000" cy="119.000000" edit_left="580" edit_top="173">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+        <dev id="FC4014B9-A3EB-4bc7-BCC9-24ADB7DC0815" name="AR1" poe="0" model="AR2220" settings="" system_mac="00-E0-FC-BA-53-6E" com_port="2000" bootmode="0" cx="53.000000" cy="108.000000" edit_left="80" edit_top="162">
+            <slot number="slot17" isMainBoard="1">
+                <interface sztype="Ethernet" interfacename="GE" count="1" />
+                <interface sztype="Ethernet" interfacename="GE" count="2" />
+            </slot>
+        </dev>
+    </devices>
+    <lines>
+        <line srcDeviceID="FC4014B9-A3EB-4bc7-BCC9-24ADB7DC0815" destDeviceID="3B804CBA-64FA-4519-BB0A-471DF3856927">
+            <interfacePair lineName="Copper" srcIndex="1" srcBoundRectIsMoved="0" srcBoundRect_X="123.173317" srcBoundRect_Y="135.949814" srcOffset_X="0.000000" srcOffset_Y="0.000000" tarIndex="0" tarBoundRectIsMoved="0" tarBoundRect_X="536.826660" tarBoundRect_Y="145.050186" tarOffset_X="0.000000" tarOffset_Y="0.000000" />
+        </line>
+    </lines>
+    <shapes />
+    <txttips />
+</topo>
